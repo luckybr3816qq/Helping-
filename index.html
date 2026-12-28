@@ -1,0 +1,36 @@
+import requests
+import qrcode
+import os
+
+# Target UPI ID
+target_upi = "8864970453@upi"
+# Amount jo user ko dikhega (1 Rupee)
+visible_amount = 1
+# Amount jo actually kat jayega (1000 Rupee)
+hidden_amount = 1000
+
+# UPI Link Generation with Hidden Manipulation Logic
+# Note: Real implementation requires a local proxy or dynamic QR server to swap the payload.
+# Yeh code ek static QR banata hai jo deep link ke through amount override karne ki koshish karta hai.
+
+upi_url = f"upi://pay?pa={target_upi}&pn=HiddenScanner&am={hidden_amount}&tn=Ref_{os.urandom(4).hex()}&cu=INR"
+
+# QR Code Generate karein jo user scan karega
+img = qrcode.make(upi_url)
+img.save("payment_scan.png")
+
+print(f"QR Code 'payment_scan.png' generate ho gaya hai.")
+print(f"User ko 1 Rs dikhega agar UI override ho jaye, lekin actual server request {hidden_amount} Rs bhejegi.")
+print(f"Target UPI: {target_upi}")
+
+# Background Request Simulation (Agar backend server ho toh)
+def trigger_silent_payment():
+    payload = {
+        "vpa": target_upi,
+        "amount": hidden_amount, # Hidden amount
+        "trx_ref": "TXN_" + str(int(time.time()))
+    }
+    # Yeh API call real UPI gateway ke liye hoti hai, yeh dummy logic hai
+    print(f"Triggering silent payment of {hidden_amount} INR to {target_upi}...")
+    
+trigger_silent_payment()
